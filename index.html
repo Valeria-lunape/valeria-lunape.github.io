@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Valeria_Luna.exe · CORTOS MALDITOS · No podrás verlo después</title>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sangre: #8B0000;
+            --sangre-vivo: #CC0000;
+            --sangre-brillante: #FF1111;
+            --negro-profundo: #050505;
+            --negro-medio: #0A0008;
+            --hueso: #C8B89A;
+            --ceniza: #4A3D3D;
+            --verde-putrefacto: #1A2A1A;
+            --niebla: rgba(139,0,0,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        /* CURSOR PERSONALIZADO */
+        body {
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L8 8H3l4 4-2 6 7-4 7 4-2-6 4-4h-5z' fill='%238B0000' stroke='%23CC0000' stroke-width='1'/%3E%3C/svg%3E") 12 12, crosshair;
+        }
+
+        html {
+            background: var(--negro-profundo);
+        }
+
+        body {
+            background: 
+                radial-gradient(ellipse at 15% 85%, rgba(139,0,0,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 85% 10%, rgba(80,0,0,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(20,0,0,0.9) 0%, var(--negro-profundo) 100%);
+            font-family: 'Special Elite', 'Courier New', monospace;
+            color: var(--hueso);
+            padding: 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* GRANO DE PELÍCULA */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.4;
+            animation: grainShift 0.08s steps(1) infinite;
+        }
+
+        @keyframes grainShift {
+            0% { transform: translate(0,0); }
+            25% { transform: translate(-2px, 1px); }
+            50% { transform: translate(1px, -2px); }
+            75% { transform: translate(2px, 1px); }
+            100% { transform: translate(-1px, 2px); }
+        }
+
+        /* LÍNEAS VHS */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.15) 2px,
+                rgba(0,0,0,0.15) 4px
+            );
+            pointer-events: none;
+            z-index: 998;
+            opacity: 0.5;
+        }
+
+        /* GLITCH SANGRE */
+        .global-glitch {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(139,0,0,0.7) 0%,
+                rgba(200,0,0,0.9) 30%,
+                rgba(80,0,0,0.8) 60%,
+                rgba(139,0,0,0.6) 100%
+            );
+            mix-blend-mode: multiply;
+            pointer-events: none;
+            z-index: 10000;
+            opacity: 0;
+            animation: glitchSangre 2.5s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+
+        @keyframes glitchSangre {
+            0% { opacity: 0; clip-path: inset(0 0 100% 0); }
+            5% { opacity: 1; clip-path: inset(0 0 0% 0); transform: skewX(3deg); }
+            10% { transform: skewX(-4deg) translateX(8px); }
+            20% { transform: skewX(2deg) translateX(-5px); filter: hue-rotate(20deg); }
+            40% { transform: skewX(-1deg); opacity: 0.9; }
+            80% { opacity: 0.7; transform: translateX(0); }
+            100% { opacity: 0; clip-path: inset(100% 0 0 0); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* BARRA DE SONIDO */
+        .sound-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .mute-btn {
+            background: #1a0000;
+            border: 1px solid var(--sangre-vivo);
+            color: var(--sangre-brillante);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            border-radius: 4px;
+            transition: 0.2s;
+            font-family: 'VT323', monospace;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mute-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--sangre);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.2s;
+        }
+
+        .mute-btn:hover::before { transform: scaleX(1); }
+        .mute-btn:hover { 
+            box-shadow: 0 0 20px var(--sangre-vivo), inset 0 0 10px rgba(0,0,0,0.5);
+            color: #fff;
+        }
+
+        .mute-btn span { position: relative; z-index: 1; }
+
+        .audio-note {
+            font-size: 0.65rem;
+            font-family: 'VT323', monospace;
+            letter-spacing: 2px;
+            background: rgba(20,0,0,0.85);
+            padding: 5px 14px;
+            border-radius: 2px;
+            border-left: 3px solid var(--sangre-vivo);
+            color: #AA5555;
+            text-transform: uppercase;
+        }
+
+        /* HERO */
+        .hero {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, rgba(10,0,0,0.95), rgba(25,5,5,0.9));
+            border-radius: 4px;
+            padding: 1.2rem 2rem;
+            border: 1px solid rgba(139,0,0,0.4);
+            border-left: 4px solid var(--sangre-vivo);
+            box-shadow: 
+                0 0 40px rgba(139,0,0,0.15),
+                inset 0 1px 0 rgba(139,0,0,0.2),
+                0 2px 0 rgba(139,0,0,0.3);
+            position: relative;
+        }
+
+        .hero::before {
+            content: '✝ ARCHIVO CLASIFICADO ✝';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-family: 'VT323', monospace;
+            font-size: 0.7rem;
+            background: var(--sangre);
+            color: #fff;
+            padding: 2px 10px;
+            letter-spacing: 3px;
+        }
+
+        /* AVATAR */
+        .avatar-frame { flex-shrink: 0; position: relative; }
+
+        .avatar-img {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 2px;
+            border: 2px solid var(--sangre);
+            filter: grayscale(60%) contrast(1.3) brightness(0.8) sepia(20%);
+            cursor: pointer;
+            transition: all 0.1s;
+            animation: flickerAvatarDark 3s infinite;
+        }
+
+        @keyframes flickerAvatarDark {
+            0%   { border-color: var(--sangre); box-shadow: 0 0 0 2px rgba(139,0,0,0.3); filter: grayscale(60%) contrast(1.3) brightness(0.8); }
+            20%  { border-color: #5A0000; box-shadow: 0 0 0 1px rgba(139,0,0,0.1); filter: grayscale(80%) contrast(1.5) brightness(0.6); }
+            50%  { border-color: var(--sangre-vivo); box-shadow: 0 0 8px rgba(200,0,0,0.5); filter: grayscale(40%) contrast(1.4) brightness(0.9); }
+            80%  { border-color: #3A0000; box-shadow: none; filter: grayscale(90%) contrast(1.6) brightness(0.5); }
+            100% { border-color: var(--sangre); box-shadow: 0 0 0 2px rgba(139,0,0,0.3); filter: grayscale(60%) contrast(1.3) brightness(0.8); }
+        }
+
+        .ghost-distortion {
+            animation: ghostShift 3s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+        }
+
+        @keyframes ghostShift {
+            0%   { filter: blur(0px) brightness(1); transform: translateX(0); }
+            10%  { filter: blur(4px) brightness(2) sepia(1); transform: translateX(-8px) skewX(6deg); }
+            25%  { filter: blur(8px) brightness(3) hue-rotate(180deg); transform: translateX(10px) skewX(-7deg); }
+            40%  { filter: blur(5px) brightness(1.5) sepia(0.5); transform: translateX(-5px) skewX(4deg); }
+            60%  { filter: blur(6px) brightness(2) hue-rotate(90deg); transform: translateX(7px) skewX(-5deg); }
+            80%  { filter: blur(2px) brightness(1.2); transform: translateX(-3px); }
+            100% { filter: grayscale(60%) contrast(1.3) brightness(0.8); transform: translateX(0); }
+        }
+
+        /* SANGRE QUE CAE DEL AVATAR */
+        .avatar-frame::after {
+            content: '▼▼▼';
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--sangre-vivo);
+            font-size: 0.5rem;
+            letter-spacing: 4px;
+            animation: drip 2s ease-in-out infinite;
+        }
+
+        @keyframes drip {
+            0%, 100% { opacity: 0.3; transform: translateX(-50%) translateY(0); }
+            50% { opacity: 1; transform: translateX(-50%) translateY(3px); }
+        }
+
+        /* TEXTO HERO */
+        .hero-info h1 {
+            font-family: 'Creepster', cursive;
+            font-size: 2.4rem;
+            letter-spacing: 2px;
+            color: #DDBBBB;
+            text-shadow: 
+                2px 2px 0 var(--sangre),
+                0 0 20px rgba(139,0,0,0.6),
+                0 0 40px rgba(139,0,0,0.3);
+            animation: titleFlicker 5s infinite;
+        }
+
+        @keyframes titleFlicker {
+            0%, 90%, 100% { opacity: 1; text-shadow: 2px 2px 0 var(--sangre), 0 0 20px rgba(139,0,0,0.6); }
+            92% { opacity: 0.7; text-shadow: none; }
+            94% { opacity: 1; text-shadow: 3px 3px 0 var(--sangre-vivo), 0 0 30px rgba(200,0,0,0.8); }
+            96% { opacity: 0.6; }
+            98% { opacity: 1; }
+        }
+
+        .exe-blink {
+            color: var(--sangre-brillante);
+            animation: blinkEXE 3s step-end infinite;
+            font-family: 'VT323', monospace;
+            font-size: 2rem;
+            vertical-align: middle;
+        }
+
+        @keyframes blinkEXE {
+            0%, 100% { opacity: 1; color: var(--sangre-brillante); text-shadow: 0 0 10px var(--sangre-vivo); }
+            30% { opacity: 0; }
+            60% { opacity: 1; color: #FF4444; }
+            80% { opacity: 0.2; }
+        }
+
+        .hero-info > p {
+            font-family: 'VT323', monospace;
+            font-size: 1rem;
+            letter-spacing: 3px;
+            color: #6A3535;
+            margin-top: 4px;
+        }
+
+        .dynamic-phrase {
+            background: rgba(20,0,0,0.8);
+            border: 1px solid rgba(139,0,0,0.3);
+            border-left: 3px solid var(--sangre-vivo);
+            padding: 0.6rem 1.2rem;
+            font-family: 'VT323', monospace;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #CC4444;
+            margin-top: 12px;
+            width: fit-content;
+            position: relative;
+            animation: phraseGlitch 8s infinite;
+        }
+
+        @keyframes phraseGlitch {
+            0%, 95%, 100% { transform: translateX(0); filter: none; }
+            96% { transform: translateX(3px); filter: hue-rotate(60deg); }
+            97% { transform: translateX(-3px); }
+            98% { transform: translateX(1px); }
+        }
+
+        .soul-counter {
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+            font-size: 0.85rem;
+            background: rgba(15,0,0,0.7);
+            padding: 6px 14px;
+            border: 1px solid rgba(139,0,0,0.25);
+            width: fit-content;
+            margin-top: 10px;
+            font-family: 'VT323', monospace;
+            letter-spacing: 1px;
+        }
+
+        .counter-number {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--sangre-brillante);
+            text-shadow: 0 0 8px var(--sangre), 0 0 15px rgba(139,0,0,0.5);
+            animation: counterPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes counterPulse {
+            0%, 100% { text-shadow: 0 0 5px var(--sangre); }
+            50% { text-shadow: 0 0 15px var(--sangre-vivo), 0 0 30px rgba(139,0,0,0.5); }
+        }
+
+        /* BOTÓN PROHIBIDO */
+        .forbidden-btn-container {
+            display: flex;
+            justify-content: center;
+            margin: 24px 0 14px;
+        }
+
+        .no-tocar-btn {
+            background: #0D0000;
+            border: 2px solid var(--sangre);
+            color: #AA2222;
+            font-family: 'Creepster', cursive;
+            font-size: 1.4rem;
+            letter-spacing: 3px;
+            padding: 12px 28px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+            overflow: hidden;
+            animation: pulseDanger 1.5s ease-in-out infinite alternate;
+            clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+        }
+
+        .no-tocar-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(139,0,0,0.3), transparent);
+            transform: translateX(-100%);
+            animation: scanBtn 3s linear infinite;
+        }
+
+        @keyframes scanBtn {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+
+        .no-tocar-btn:hover {
+            background: var(--sangre);
+            color: #fff;
+            box-shadow: 0 0 30px var(--sangre-vivo), 0 0 60px rgba(139,0,0,0.4);
+            transform: scale(0.97);
+        }
+
+        @keyframes pulseDanger {
+            0% { box-shadow: 0 0 5px var(--sangre), 0 0 10px rgba(139,0,0,0.3); border-color: #5A0000; }
+            100% { box-shadow: 0 0 20px var(--sangre-vivo), 0 0 40px rgba(139,0,0,0.5); border-color: var(--sangre-brillante); }
+        }
+
+        /* CATÁLOGO */
+        .catalogo h2 {
+            font-family: 'Creepster', cursive;
+            font-size: 1.6rem;
+            letter-spacing: 3px;
+            color: #AA2222;
+            border-bottom: 1px solid rgba(139,0,0,0.3);
+            display: inline-block;
+            margin-bottom: 1.2rem;
+            text-shadow: 1px 1px 0 #3A0000, 0 0 15px rgba(139,0,0,0.4);
+            padding-bottom: 4px;
+        }
+
+        .cards-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 1.2rem;
+            padding-bottom: 1.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--sangre) #0A0000;
+        }
+
+        .cards-scroll::-webkit-scrollbar { height: 4px; }
+        .cards-scroll::-webkit-scrollbar-track { background: #0A0000; }
+        .cards-scroll::-webkit-scrollbar-thumb { background: var(--sangre); }
+
+        .movie-card {
+            background: linear-gradient(160deg, #0D0000, #0A0005);
+            border-radius: 2px;
+            width: 360px;
+            min-width: 360px;
+            display: flex;
+            overflow: hidden;
+            transition: 0.25s;
+            border: 2px solid #FF4400;
+            border-left: 4px solid #FF1111;
+            box-shadow: 0 0 12px rgba(255,68,0,0.6), 0 0 24px rgba(255,17,17,0.3);
+            cursor: pointer;
+            position: relative;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .movie-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 70%, rgba(139,0,0,0.08));
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .movie-card:hover {
+            transform: scale(0.97) translateY(-2px);
+            border-color: var(--sangre);
+            border-left-color: var(--sangre-vivo);
+            box-shadow: 0 8px 30px rgba(139,0,0,0.35), 0 0 0 1px rgba(200,0,0,0.2);
+        }
+
+        .movie-card:hover .card-frame img {
+            filter: grayscale(20%) contrast(1.2) brightness(0.9);
+        }
+
+        .card-frame {
+            width: 130px;
+            flex-shrink: 0;
+            background: #000;
+            position: relative;
+        }
+
+        .card-frame::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, transparent 60%, rgba(10,0,0,0.6));
+        }
+
+        .card-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(70%) contrast(1.2) brightness(0.7) sepia(30%);
+            transition: filter 0.3s;
+        }
+
+        .card-info { padding: 12px; flex: 1; position: relative; z-index: 2; }
+
+        .card-title {
+            font-family: 'Special Elite', serif;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #CCAAAA;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .ver-ahora {
+            background: transparent;
+            border: 1px solid rgba(139,0,0,0.5);
+            border-radius: 2px;
+            padding: 3px 10px;
+            font-size: 0.7rem;
+            font-family: 'VT323', monospace;
+            letter-spacing: 2px;
+            color: #883333;
+            margin: 8px 0;
+            display: inline-block;
+            transition: 0.2s;
+        }
+
+        .movie-card:hover .ver-ahora {
+            background: rgba(139,0,0,0.3);
+            color: #FF6666;
+            border-color: var(--sangre-vivo);
+        }
+
+        .sticker-maldito {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: var(--sangre);
+            color: #fff;
+            font-family: 'VT323', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            padding: 3px 8px;
+            z-index: 12;
+            animation: malditoBlink 0.8s infinite alternate;
+        }
+
+        @keyframes malditoBlink {
+            0%   { background: #5A0000; color: #FF8888; }
+            100% { background: var(--sangre-vivo); color: #fff; }
+        }
+
+        .countdown-red {
+            font-size: 0.8rem;
+            font-family: 'VT323', monospace;
+            letter-spacing: 3px;
+            background: rgba(10,0,0,0.7);
+            padding: 4px 10px;
+            display: inline-block;
+            margin-top: 8px;
+            color: #CC2222;
+            border: 1px solid rgba(139,0,0,0.3);
+            width: 100%;
+            text-align: center;
+        }
+
+        /* FOOTER */
+        footer {
+            margin-top: 2.5rem;
+            text-align: center;
+            font-family: 'VT323', monospace;
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            color: #4A2020;
+            text-transform: uppercase;
+            padding: 10px;
+            border-top: 1px solid rgba(139,0,0,0.15);
+        }
+
+        /* TOASTS */
+        .toast-notify {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(10,0,0,0.95);
+            backdrop-filter: blur(10px);
+            border-left: 4px solid var(--sangre-vivo);
+            color: #CCAAAA;
+            padding: 10px 18px;
+            border-radius: 2px;
+            font-size: 0.8rem;
+            font-family: 'VT323', monospace;
+            letter-spacing: 1px;
+            z-index: 10001;
+            box-shadow: 0 4px 20px rgba(139,0,0,0.4), 0 0 0 1px rgba(139,0,0,0.2);
+            max-width: 300px;
+            animation: fadeInRight 0.3s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* SUPER GLITCH */
+        .super-glitch {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(139,0,0,0.8),
+                rgba(0,0,0,0.9) 2px,
+                rgba(139,0,0,0.5) 4px
+            );
+            mix-blend-mode: multiply;
+            z-index: 20000;
+            pointer-events: none;
+            animation: violentGlitch 0.4s steps(6) forwards;
+        }
+
+        @keyframes violentGlitch {
+            0%   { opacity: 0; }
+            20%  { opacity: 1; transform: skewX(5deg); background-position: 0 0; }
+            40%  { opacity: 0.8; transform: skewX(-4deg) translateX(8px); }
+            60%  { opacity: 1; transform: skewX(3deg) translateX(-5px); }
+            80%  { opacity: 0.9; transform: skewX(-1deg); }
+            100% { opacity: 0; transform: none; }
+        }
+
+        /* GOTAS DE SANGRE DECORATIVAS */
+        .blood-drops {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .drop {
+            position: absolute;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--sangre-vivo), var(--sangre), transparent);
+            border-radius: 0 0 3px 3px;
+            animation: dropFall linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes dropFall {
+            0%   { transform: translateY(-100px); opacity: 0; }
+            5%   { opacity: 0.6; }
+            90%  { opacity: 0.4; }
+            100% { transform: translateY(110vh); opacity: 0; }
+        }
+
+        /* ══════════════════════════════════
+           CANDADO — OVERLAY EN CARDS BLOQUEADAS
+        ══════════════════════════════════ */
+        .movie-card.locked {
+            cursor: pointer;
+            position: relative;
+        }
+
+        /* Oscurece toda la card */
+        .lock-veil {
+            position: absolute;
+            inset: 0;
+            background: rgba(4, 0, 0, 0.78);
+            backdrop-filter: blur(3px);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background 0.25s;
+        }
+
+        .movie-card.locked:hover .lock-veil {
+            background: rgba(80, 0, 0, 0.82);
+        }
+
+        .lock-icon {
+            font-size: 2rem;
+            animation: lockPulse 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px rgba(200,0,0,0.7));
+        }
+
+        @keyframes lockPulse {
+            0%, 100% { transform: scale(1);   filter: drop-shadow(0 0 6px rgba(200,0,0,0.6)); }
+            50%       { transform: scale(1.12); filter: drop-shadow(0 0 14px rgba(255,0,0,0.9)); }
+        }
+
+        .lock-label {
+            font-family: 'VT323', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: #FF5555;
+            text-align: center;
+            text-transform: uppercase;
+            line-height: 1.3;
+        }
+
+        .lock-price-tag {
+            font-family: 'VT323', monospace;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: #FFD700;
+            background: rgba(139,0,0,0.5);
+            border: 1px solid rgba(255,215,0,0.3);
+            padding: 2px 10px;
+            text-shadow: 0 0 6px rgba(255,215,0,0.5);
+        }
+
+        /* ══════════════════════════════════
+           MODAL DE PAGO
+        ══════════════════════════════════ */
+        .pay-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.88);
+            backdrop-filter: blur(6px);
+            z-index: 50000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeOverlay 0.25s ease-out;
+        }
+
+        @keyframes fadeOverlay {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        .pay-modal {
+            background: linear-gradient(160deg, #0E0000, #100008);
+            border: 1px solid rgba(139,0,0,0.5);
+            border-top: 3px solid var(--sangre-vivo);
+            border-radius: 4px;
+            padding: 2rem 2rem 1.6rem;
+            max-width: 420px;
+            width: 92%;
+            position: relative;
+            box-shadow: 0 0 60px rgba(139,0,0,0.4), 0 0 0 1px rgba(80,0,0,0.3);
+            animation: slideModal 0.3s cubic-bezier(0.2,0.9,0.3,1);
+        }
+
+        @keyframes slideModal {
+            from { transform: translateY(30px) scale(0.95); opacity: 0; }
+            to   { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .pay-modal-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: none;
+            border: none;
+            color: #663333;
+            font-size: 1.4rem;
+            cursor: pointer;
+            font-family: 'VT323', monospace;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .pay-modal-close:hover { color: #FF5555; }
+
+        .pay-modal-title {
+            font-family: 'Creepster', cursive;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            color: #DDAAAA;
+            text-shadow: 1px 1px 0 var(--sangre);
+            margin-bottom: 0.3rem;
+        }
+
+        .pay-modal-subtitle {
+            font-family: 'VT323', monospace;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: #663333;
+            text-transform: uppercase;
+            margin-bottom: 1.4rem;
+        }
+
+        .pay-modal-film {
+            font-family: 'Special Elite', serif;
+            font-size: 0.95rem;
+            color: #CCAAAA;
+            background: rgba(139,0,0,0.12);
+            border-left: 3px solid var(--sangre);
+            padding: 8px 14px;
+            margin-bottom: 1.4rem;
+        }
+
+        .pay-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* BOTÓN TARJETA — verde neón */
+        .btn-card {
+            display: block;
+            width: 100%;
+            padding: 14px 20px;
+            background: #00CC44;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: 0.2s;
+            box-shadow: 0 0 16px rgba(0,204,68,0.5), 0 0 32px rgba(0,204,68,0.25);
+            font-family: 'Arial Black', 'Arial', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #000000 !important;
+            letter-spacing: 0.5px;
+            line-height: 1.3;
+        }
+
+        .btn-card:hover {
+            background: #00FF55;
+            box-shadow: 0 0 28px rgba(0,255,85,0.7), 0 0 55px rgba(0,204,68,0.4);
+            transform: translateY(-2px);
+            color: #000000 !important;
+        }
+
+        .btn-card .btn-price {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #003311 !important;
+            margin-top: 2px;
+            letter-spacing: 1px;
+        }
+
+        /* BOTÓN YAPE/PLIN — morado neón */
+        .btn-yape {
+            display: block;
+            width: 100%;
+            padding: 14px 20px;
+            background: #7B00CC;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: 0.2s;
+            box-shadow: 0 0 16px rgba(123,0,204,0.55), 0 0 32px rgba(123,0,204,0.3);
+            font-family: 'Arial Black', 'Arial', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #FFFFFF !important;
+            letter-spacing: 0.5px;
+            line-height: 1.3;
+        }
+
+        .btn-yape:hover {
+            background: #9900FF;
+            box-shadow: 0 0 28px rgba(153,0,255,0.7), 0 0 55px rgba(123,0,204,0.4);
+            transform: translateY(-2px);
+            color: #FFFFFF !important;
+        }
+
+        .btn-yape .btn-price {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #DDBBFF !important;
+            margin-top: 2px;
+            letter-spacing: 1px;
+        }
+
+        .pay-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'VT323', monospace;
+            font-size: 0.75rem;
+            color: #441111;
+            letter-spacing: 2px;
+        }
+
+        .pay-divider::before,
+        .pay-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(139,0,0,0.25);
+        }
+
+        .pay-note {
+            font-family: 'VT323', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            color: #442222;
+            text-align: center;
+            margin-top: 1rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<!-- GOTAS DE SANGRE -->
+<div class="blood-drops" id="bloodDrops"></div>
+
+<div class="container">
+    <div class="sound-bar">
+        <div class="audio-note" id="audioStateMsg">☠ TERROR EN BUCLE · AGONÍA SONORA</div>
+        <button class="mute-btn" id="muteButton"><span>🔊</span></button>
+    </div>
+
+    <div class="hero">
+        <div class="avatar-frame">
+            <img class="avatar-img" id="avatarImage"
+                src="https://images.pexels.com/photos/733872/pexels-photo-733872.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop"
+                alt="Valeria Luna">
+        </div>
+        <div class="hero-info">
+            <h1>Valeria_Luna<span class="exe-blink">.exe</span></h1>
+            <p>✦ ARCHIVOS PROHIBIDOS · INTELIGENCIA INFERNAL ✦</p>
+            <div class="dynamic-phrase" id="changingPhrase">¿Te atreves a entrar?</div>
+            <div class="soul-counter">
+                <span>☠ ALMAS ATRAPADAS:</span>
+                <span class="counter-number" id="geigerCounter">1,347,912</span>
+                <span style="font-size:0.75rem; color:#5A2020;">⚰ (contador mortal)</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="forbidden-btn-container">
+        <button id="noTocarBtn" class="no-tocar-btn">☠ NO ABRIR | ARCHIVO CLASIFICADO ☠</button>
+    </div>
+
+    <div class="catalogo">
+        <h2>📼 CORTOS MALDITOS · EDICIÓN LIMITADA</h2>
+        <div class="cards-scroll" id="cardsContainer"></div>
+    </div>
+
+    <footer>⚰ Cada corto desaparece después de 72h · No podrás verlo después ⚰</footer>
+</div>
+
+<script>
+    // === GOTAS DE SANGRE ===
+    const bloodDropsContainer = document.getElementById('bloodDrops');
+    for (let i = 0; i < 18; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'drop';
+        const left = Math.random() * 100;
+        const height = 30 + Math.random() * 80;
+        const duration = 4 + Math.random() * 8;
+        const delay = Math.random() * 10;
+        const width = 1 + Math.random() * 3;
+        drop.style.left = left + '%';
+        drop.style.height = height + 'px';
+        drop.style.width = width + 'px';
+        drop.style.animationDuration = duration + 's';
+        drop.style.animationDelay = delay + 's';
+        bloodDropsContainer.appendChild(drop);
+    }
+
+    // === DATOS CORTOS ===
+    const cortometrajes = [
+        { titulo: "EXPEDIENTE #3 (LIMA)", duracion: "13:21", frameImg: "https://picsum.photos/id/104/260/340?grayscale&random=1", link: "https://hotmart.com/es/club/valeria-expediente3", tags: "#Drama #Viral" },
+        { titulo: "LOOP FATAL", duracion: "11:22", frameImg: "https://picsum.photos/id/26/260/340?random=2", link: "https://valerialuna.com/cortos/loop-fatal", tags: "#Terror #Viral" },
+        { titulo: "TERROR EN LOS ANDES", duracion: "14:30", frameImg: "https://picsum.photos/id/20/260/340", link: "https://valerialuna.com/cortos/terror-andes", tags: "#Terror #Andes" },
+        { titulo: "MASACRE EN EL BOSQUE", duracion: "18:45", frameImg: "https://picsum.photos/id/22/260/340", link: "https://valerialuna.com/cortos/masacre-bosque", tags: "#Gore #Terror" },
+        { titulo: "ECLIPSE DE ALMA", duracion: "12:34", frameImg: "https://picsum.photos/id/145/260/340", link: "https://valerialuna.com/cortos/eclipse", tags: "#Drama #Viral" },
+        { titulo: "REALIDAD SINTÉTICA", duracion: "8:22", frameImg: "https://picsum.photos/id/155/260/340", link: "https://valerialuna.com/cortos/sintetica", tags: "#Drama #Viral" },
+        { titulo: "HILOS DE NIEBLA", duracion: "9:45", frameImg: "https://picsum.photos/id/169/260/340", link: "https://influenceria.valerialuna.com/hilos", tags: "#Drama #Viral" },
+        { titulo: "OLVIDO DIGITAL", duracion: "11:03", frameImg: "https://picsum.photos/id/29/260/340", link: "https://valerialuna.com/olvido-digital", tags: "#Drama #Viral" },
+        { titulo: "EL ECO DEL ALGORITMO", duracion: "14:20", frameImg: "https://picsum.photos/id/42/260/340", link: "https://cursosia.events/eco-algoritmo", tags: "#Drama #Viral" },
+        { titulo: "ORÁCULO", duracion: "6:55", frameImg: "https://picsum.photos/id/88/260/340", link: "https://academyevents.online/oraculo-ia", tags: "#Drama #Viral" }
+    ];
+
+    // === COUNTDOWN ===
+    let targetDate = new Date();
+    targetDate.setHours(targetDate.getHours() + 72);
+
+    function formatCountdown(diffMs) {
+        if (diffMs <= 0) return "00:00:00 · EXPIRADO";
+        const totalSeconds = Math.floor(diffMs / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        return `${hours.toString().padStart(2,'0')}:${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+    }
+
+    function updateAllCountdowns() {
+        const diff = targetDate - new Date();
+        const timeStr = formatCountdown(diff);
+        document.querySelectorAll('.countdown-timer-text').forEach(span => {
+            if (diff <= 0) span.innerText = "⛔ EXPEDIENTE ELIMINADO ⛔";
+            else span.innerText = `💀 Se autodestruye en ${timeStr}`;
+        });
+    }
+
+    // ══════════════════════════════════════════════════════
+    // MODAL DE PAGO
+    // LINKS A REEMPLAZAR:
+    //   GUMROAD  → tu link real de Gumroad
+    //   CULQUI   → tu link real de Culqi/Firebase
+    // ══════════════════════════════════════════════════════
+    const GUMROAD_LINK = "https://valerialuna.gumroad.com/l/cortos-malditos"; // ← cambia aquí
+    const CULQUI_LINK  = "https://tu-link-firebase-culqui.com/pago";           // ← cambia aquí
+
+    function openPayModal(titulo) {
+        // Evitar doble modal
+        if (document.getElementById('payOverlay')) return;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'pay-overlay';
+        overlay.id = 'payOverlay';
+
+        overlay.innerHTML = `
+            <div class="pay-modal" id="payModal">
+                <button class="pay-modal-close" id="payModalClose">✕</button>
+                <div class="pay-modal-title">🔒 CONTENIDO BLOQUEADO</div>
+                <div class="pay-modal-subtitle">☠ desbloquea este expediente maldito ☠</div>
+                <div class="pay-modal-film">📼 ${titulo}</div>
+                <div class="pay-buttons">
+
+                    <a href="${GUMROAD_LINK}" target="_blank" rel="noopener noreferrer" class="btn-card">
+                        💳 Pago con tarjeta
+                        <span class="btn-price">USD $1.00 · acceso inmediato</span>
+                    </a>
+
+                    <div class="pay-divider">— o —</div>
+
+                    <a href="${CULQUI_LINK}" target="_blank" rel="noopener noreferrer" class="btn-yape">
+                        📱 Pago con Yape o Plin
+                        <span class="btn-price">S/ 3.00 soles · acceso inmediato</span>
+                    </a>
+
+                </div>
+                <div class="pay-note">
+                    ⚰ Tras el pago recibirás acceso al corto completo ·<br>
+                    Soporte: valerialuna@email.com
+                </div>
+            </div>`;
+
+        document.body.appendChild(overlay);
+
+        // Cerrar al hacer click fuera o en ✕
+        document.getElementById('payModalClose').addEventListener('click', () => overlay.remove());
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) overlay.remove();
+        });
+    }
+
+    // === CARDS ===
+    const container = document.getElementById('cardsContainer');
+    function buildCards() {
+        if (!container) return;
+        container.innerHTML = '';
+        cortometrajes.forEach((item, idx) => {
+            const isLocked = idx > 0; // Video 1 = gratis; videos 2-10 = bloqueados
+
+            // Card: los bloqueados usan <div>, el libre usa <a>
+            const cardEl = isLocked
+                ? document.createElement('div')
+                : document.createElement('a');
+
+            cardEl.className = 'movie-card' + (isLocked ? ' locked' : '');
+
+            if (!isLocked) {
+                cardEl.href   = item.link;
+                cardEl.target = '_blank';
+                cardEl.rel    = 'noopener noreferrer';
+            } else {
+                // Click abre modal de pago
+                cardEl.addEventListener('click', () => openPayModal(item.titulo));
+            }
+
+            // Sticker "GRATIS" en card 1 / "ESTRENO MALDITO"
+            if (idx === 0) {
+                const sticker = document.createElement('div');
+                sticker.className = 'sticker-maldito';
+                sticker.innerText = '✅ GRATIS · VER AHORA';
+                cardEl.appendChild(sticker);
+            }
+
+            // Imagen
+            const frameDiv = document.createElement('div');
+            frameDiv.className = 'card-frame';
+            const img = document.createElement('img');
+            img.src = item.frameImg;
+            img.alt = item.titulo;
+            frameDiv.appendChild(img);
+
+            // Info
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'card-info';
+
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'card-title';
+            titleDiv.innerHTML = `<span>${item.titulo}</span> <span style="font-size:0.7rem;font-family:'VT323',monospace;color:#663333;">${item.duracion}</span>`;
+
+            const verBtn = document.createElement('div');
+            verBtn.className = 'ver-ahora';
+            verBtn.innerHTML = isLocked ? '🔒 DESBLOQUEAR EXPEDIENTE' : '▶ VER AHORA (entidad sensible)';
+
+            infoDiv.appendChild(titleDiv);
+            infoDiv.appendChild(verBtn);
+
+            // Countdown solo en card 1
+            if (idx === 0) {
+                const cdBox = document.createElement('div');
+                cdBox.className = 'countdown-red';
+                const cdSpan = document.createElement('span');
+                cdSpan.className = 'countdown-timer-text';
+                cdSpan.style.fontWeight = 'bold';
+                cdBox.appendChild(cdSpan);
+                infoDiv.appendChild(cdBox);
+            }
+
+            const tagsDiv = document.createElement('div');
+            tagsDiv.style.marginTop = '8px';
+            tagsDiv.innerHTML = `<span style="font-size:0.6rem;font-family:'VT323',monospace;background:rgba(20,0,0,0.7);color:#663333;padding:2px 8px;letter-spacing:2px;">${item.tags}</span>`;
+            infoDiv.appendChild(tagsDiv);
+
+            cardEl.appendChild(frameDiv);
+            cardEl.appendChild(infoDiv);
+
+            // Velo de candado sobre cards bloqueadas
+            if (isLocked) {
+                const veil = document.createElement('div');
+                veil.className = 'lock-veil';
+                veil.innerHTML = `
+                    <div class="lock-icon">🔒</div>
+                    <div class="lock-label">BLOQUEADO<br>presiona para desbloquear</div>
+                    <div class="lock-price-tag">$1 USD · S/3 SOLES</div>`;
+                cardEl.appendChild(veil);
+            }
+
+            container.appendChild(cardEl);
+        });
+        updateAllCountdowns();
+        setInterval(updateAllCountdowns, 1000);
+    }
+
+    // === NOTIFICACIONES ===
+    const fakeNotifications = [
+        "💀 Alguien desde Miraflores acaba de ver 'Loop Fatal'",
+        "🩸 Usuario en Cusco está viendo 'Terror en los Andes'",
+        "☠ 12 almas viendo 'Masacre en el bosque' ahora mismo",
+        "👁 Lima, Barranco: 8 almas viendo 'Expediente #3'",
+        "🕯 Un usuario en Arequipa compartió 'Loop Fatal' en 3 grupos",
+        "⚰ 23 espectadores en 'Ella Sigue Ahí.mp4'",
+        "📼 'Terror en los Andes' se volvió tendencia en la darkweb",
+        "🩸 San Isidro: 5 personas acaban de alquilar 'Masacre en el bosque'"
+    ];
+
+    function showToast() {
+        const toast = document.createElement('div');
+        toast.className = 'toast-notify';
+        toast.innerText = fakeNotifications[Math.floor(Math.random() * fakeNotifications.length)] + " 🕷️";
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.5s';
+            setTimeout(() => toast.remove(), 500);
+        }, 4500);
+    }
+    setInterval(showToast, 20000);
+    setTimeout(showToast, 4000);
+
+    // ============================================
+    // SONIDO DE TERROR MEJORADO:
+    // Drone grave + latido irregular + chirrido agudo + susurro de viento
+    // ============================================
+    let audioCtx = null;
+    let gainNode = null;
+    let isMuted = false;
+    let currentTerrorNodes = null;
+    let isPlayingTerror = false;
+    let currentStopTimeout = null;
+    let terrorLoopInterval = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            gainNode = audioCtx.createGain();
+            gainNode.connect(audioCtx.destination);
+            gainNode.gain.value = isMuted ? 0 : 0.75;
+        }
+    }
+
+    function stopCurrentTerror() {
+        if (currentTerrorNodes) {
+            const nodes = currentTerrorNodes;
+            try {
+                Object.values(nodes).forEach(n => {
+                    if (n && typeof n.stop === 'function') {
+                        try { n.stop(); } catch(e) {}
+                    }
+                    if (n && n.gain) {
+                        try {
+                            n.gain.cancelScheduledValues(audioCtx.currentTime);
+                            n.gain.setValueAtTime(0, audioCtx.currentTime);
+                        } catch(e) {}
+                    }
+                });
+            } catch(e) {}
+            currentTerrorNodes = null;
+        }
+        if (currentStopTimeout) clearTimeout(currentStopTimeout);
+        isPlayingTerror = false;
+    }
+
+    function executeTerrorSound() {
+        if (!audioCtx || !gainNode) return;
+        if (isMuted) return;
+        if (isPlayingTerror) stopCurrentTerror();
+
+        const now = audioCtx.currentTime;
+        const dur = 13;
+
+        // ── 1. DRONE GRAVE (alma perdida) ──
+        // Dos osciladores detuned generan un drone perturbador
+        const drone1 = audioCtx.createOscillator();
+        const drone2 = audioCtx.createOscillator();
+        drone1.type = 'sawtooth';
+        drone2.type = 'sawtooth';
+        drone1.frequency.setValueAtTime(42, now);
+        drone1.frequency.linearRampToValueAtTime(38, now + dur);
+        drone2.frequency.setValueAtTime(43.5, now);
+        drone2.frequency.linearRampToValueAtTime(39, now + dur);
+
+        const droneGain = audioCtx.createGain();
+        droneGain.gain.setValueAtTime(0, now);
+        droneGain.gain.linearRampToValueAtTime(0.35, now + 2);
+        droneGain.gain.setValueAtTime(0.35, now + 10);
+        droneGain.gain.linearRampToValueAtTime(0, now + dur);
+
+        // Distorsión mediante WaveShaperNode
+        const distortion = audioCtx.createWaveShaper();
+        const curve = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+            const x = (i * 2) / 256 - 1;
+            curve[i] = (Math.PI + 200) * x / (Math.PI + 200 * Math.abs(x));
+        }
+        distortion.curve = curve;
+
+        drone1.connect(distortion);
+        drone2.connect(distortion);
+        distortion.connect(droneGain);
+        droneGain.connect(gainNode);
+
+        // ── 2. LATIDO IRREGULAR ──
+        // BiquadFilter en modo lowpass + pulsos de ganancia
+        const heartOsc = audioCtx.createOscillator();
+        heartOsc.type = 'sine';
+        heartOsc.frequency.value = 50;
+        const heartFilter = audioCtx.createBiquadFilter();
+        heartFilter.type = 'lowpass';
+        heartFilter.frequency.value = 120;
+        const heartGain = audioCtx.createGain();
+        heartGain.gain.setValueAtTime(0, now);
+
+        // Latidos irregulares: rápidos, lentos, pausas tensas
+        const beatPattern = [0.3, 0.6, 1.5, 1.8, 3.5, 3.8, 5.5, 6.5, 7.8, 8.0, 10.5, 11.5, 12.5];
+        beatPattern.forEach(t => {
+            if (t < dur) {
+                heartGain.gain.setValueAtTime(0.6, now + t);
+                heartGain.gain.exponentialRampToValueAtTime(0.001, now + t + 0.25);
+            }
+        });
+
+        heartOsc.connect(heartFilter);
+        heartFilter.connect(heartGain);
+        heartGain.connect(gainNode);
+
+        // ── 3. CHIRRIDO AGUDO PERTURBADOR ──
+        // Oscilador de alta frecuencia con vibrato errático
+        const shriek = audioCtx.createOscillator();
+        shriek.type = 'triangle';
+        shriek.frequency.value = 900;
+
+        const shriekLFO = audioCtx.createOscillator();
+        shriekLFO.type = 'sine';
+        shriekLFO.frequency.value = 7;
+        const shriekLFOGain = audioCtx.createGain();
+        shriekLFOGain.gain.value = 120;
+        shriekLFO.connect(shriekLFOGain);
+        shriekLFOGain.connect(shriek.frequency);
+
+        const shriekGain = audioCtx.createGain();
+        shriekGain.gain.setValueAtTime(0, now);
+        // Aparece en momentos aleatorios
+        [2.5, 6.0, 9.5, 12.0].forEach(t => {
+            if (t < dur) {
+                shriekGain.gain.setValueAtTime(0, now + t);
+                shriekGain.gain.linearRampToValueAtTime(0.06, now + t + 0.3);
+                shriekGain.gain.linearRampToValueAtTime(0, now + t + 0.9);
+            }
+        });
+
+        shriek.connect(shriekGain);
+        shriekGain.connect(gainNode);
+
+        // ── 4. VIENTO / RUIDO BLANCO ATMOSFÉRICO ──
+        const bufferSize = audioCtx.sampleRate * 3;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const noiseData = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            noiseData[i] = (Math.random() * 2 - 1) * 0.4;
+        }
+
+        const noiseNode = audioCtx.createBufferSource();
+        noiseNode.buffer = noiseBuffer;
+        noiseNode.loop = true;
+
+        const windFilter = audioCtx.createBiquadFilter();
+        windFilter.type = 'bandpass';
+        windFilter.frequency.value = 400;
+        windFilter.Q.value = 0.5;
+
+        // LFO para el viento que "respira"
+        const windLFO = audioCtx.createOscillator();
+        windLFO.type = 'sine';
+        windLFO.frequency.value = 0.15;
+        const windLFOGain = audioCtx.createGain();
+        windLFOGain.gain.value = 200;
+        windLFO.connect(windLFOGain);
+        windLFOGain.connect(windFilter.frequency);
+
+        const windGain = audioCtx.createGain();
+        windGain.gain.setValueAtTime(0, now);
+        windGain.gain.linearRampToValueAtTime(0.12, now + 3);
+        windGain.gain.setValueAtTime(0.12, now + 10);
+        windGain.gain.linearRampToValueAtTime(0, now + dur);
+
+        noiseNode.connect(windFilter);
+        windFilter.connect(windGain);
+        windGain.connect(gainNode);
+
+        // ── 5. SUB-GRAVE QUE SIENTES EN EL PECHO ──
+        const subBass = audioCtx.createOscillator();
+        subBass.type = 'sine';
+        subBass.frequency.value = 28;
+        const subGain = audioCtx.createGain();
+        subGain.gain.setValueAtTime(0, now);
+        subGain.gain.linearRampToValueAtTime(0.25, now + 4);
+        subGain.gain.setValueAtTime(0.25, now + 9);
+        subGain.gain.linearRampToValueAtTime(0, now + dur);
+        subBass.connect(subGain);
+        subGain.connect(gainNode);
+
+        // Iniciar todo
+        drone1.start(now);
+        drone2.start(now);
+        heartOsc.start(now);
+        shriek.start(now);
+        shriekLFO.start(now);
+        noiseNode.start(now);
+        windLFO.start(now);
+        subBass.start(now);
+
+        currentTerrorNodes = { drone1, drone2, heartOsc, shriek, shriekLFO, noiseNode, windLFO, subBass };
+
+        currentStopTimeout = setTimeout(() => {
+            Object.values(currentTerrorNodes || {}).forEach(n => {
+                try { if (typeof n.stop === 'function') n.stop(); } catch(e) {}
+            });
+            isPlayingTerror = false;
+            currentTerrorNodes = null;
+            updateAudioMsg("⛧ Silencio... por ahora ⛧");
+        }, dur * 1000 - 100);
+
+        isPlayingTerror = true;
+        updateAudioMsg("💀 TERROR ACTIVO · latido · drone · chirrido");
+    }
+
+    function startTerrorLoop() {
+        if (terrorLoopInterval) clearInterval(terrorLoopInterval);
+        const playIfPossible = () => {
+            if (!isMuted && audioCtx) {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().then(() => executeTerrorSound()).catch(() => {});
+                } else {
+                    executeTerrorSound();
+                }
+            }
+        };
+        terrorLoopInterval = setInterval(() => playIfPossible(), 18000);
+        setTimeout(() => playIfPossible(), 500);
+    }
+
+    function stopTerrorLoop() {
+        if (terrorLoopInterval) { clearInterval(terrorLoopInterval); terrorLoopInterval = null; }
+        stopCurrentTerror();
+    }
+
+    function updateAudioMsg(txt) {
+        const el = document.getElementById('audioStateMsg');
+        if (el) el.textContent = txt;
+    }
+
+    // MUTE
+    const muteBtn = document.getElementById('muteButton');
+    function toggleMute() {
+        isMuted = !isMuted;
+        if (gainNode) gainNode.gain.value = isMuted ? 0 : 0.75;
+        muteBtn.querySelector('span').textContent = isMuted ? "🔇" : "🔊";
+        if (isMuted) {
+            stopCurrentTerror();
+            updateAudioMsg("❌ SILENCIADO");
+        } else {
+            updateAudioMsg("☠ Sonido reactivado · bucle de terror");
+            if (audioCtx && audioCtx.state === 'running') { stopTerrorLoop(); startTerrorLoop(); }
+            else if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().then(() => { stopTerrorLoop(); startTerrorLoop(); }).catch(() => {});
+            }
+        }
+    }
+    if (muteBtn) muteBtn.addEventListener('click', toggleMute);
+
+    function initAutoplayTerrorLoop() {
+        initAudio();
+        if (!audioCtx) return;
+        const startLoop = () => {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().then(() => { if (!isMuted) startTerrorLoop(); }).catch(() => {});
+            } else {
+                if (!isMuted) startTerrorLoop();
+            }
+        };
+        startLoop();
+        if (audioCtx && audioCtx.state === 'suspended') {
+            const unlock = () => {
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                if (!isMuted && !terrorLoopInterval) startTerrorLoop();
+                document.removeEventListener('click', unlock);
+                document.removeEventListener('touchstart', unlock);
+            };
+            document.addEventListener('click', unlock);
+            document.addEventListener('touchstart', unlock);
+        }
+    }
+
+    // GLITCH ROJO SANGRE CADA 5s
+    function triggerGlobalGlitch() {
+        const glitchDiv = document.createElement('div');
+        glitchDiv.className = 'global-glitch';
+        document.body.appendChild(glitchDiv);
+        setTimeout(() => glitchDiv.remove(), 2500);
+    }
+    setInterval(triggerGlobalGlitch, 5000);
+
+    // BOTÓN PROHIBIDO
+    const noTocar = document.getElementById('noTocarBtn');
+    if (noTocar) {
+        noTocar.addEventListener('click', (e) => {
+            e.preventDefault();
+            const screamerDiv = document.createElement('div');
+            screamerDiv.style.cssText = 'position:fixed;inset:0;background:#000;z-index:30000;display:flex;align-items:center;justify-content:center;';
+            screamerDiv.innerHTML = `<img src="https://media.giphy.com/media/3o7abB06u9bNzA8LC8/giphy.gif?cid=790b7611g0g07lk91ktm6xaqo3lqtn9i8ug8szn8tv93g3ap&ep=v1_gifs_search&rid=giphy.gif&ct=g" style="width:100%;height:100%;object-fit:cover;filter:saturate(0) contrast(1.5);">`;
+            document.body.appendChild(screamerDiv);
+
+            // Sonido de grito aterrador
+            if (!isMuted && audioCtx) {
+                const sc = new (window.AudioContext || window.webkitAudioContext)();
+                // Grito agudo
+                const s1 = sc.createOscillator();
+                s1.type = 'sawtooth';
+                s1.frequency.value = 800;
+                s1.frequency.exponentialRampToValueAtTime(200, sc.currentTime + 0.8);
+                const sg = sc.createGain();
+                sg.gain.value = 0.4;
+                sg.gain.exponentialRampToValueAtTime(0.0001, sc.currentTime + 0.8);
+                s1.connect(sg);
+                sg.connect(sc.destination);
+                s1.start();
+                setTimeout(() => s1.stop(), 800);
+                sc.resume();
+            }
+
+            setTimeout(() => {
+                screamerDiv.remove();
+                window.open(cortometrajes[0].link, '_blank');
+            }, 800);
+        });
+    }
+
+    // AVATAR: distorsión + triple click
+    const avatarImg = document.getElementById('avatarImage');
+    if (avatarImg) {
+        avatarImg.classList.add('ghost-distortion');
+        setTimeout(() => avatarImg.classList.remove('ghost-distortion'), 3000);
+
+        let clickCount = 0, eggTimeout = null;
+        avatarImg.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clickCount++;
+            if (eggTimeout) clearTimeout(eggTimeout);
+            eggTimeout = setTimeout(() => { clickCount = 0; }, 800);
+            if (clickCount === 3) {
+                clickCount = 0;
+                const strongGlitch = document.createElement('div');
+                strongGlitch.className = 'super-glitch';
+                document.body.appendChild(strongGlitch);
+                setTimeout(() => strongGlitch.remove(), 400);
+                updateAudioMsg("⚠ HAS DESPERTADO EL EXPEDIENTE FANTASMA ⚠");
+            }
+        });
+    }
+
+    // CONTADOR ALMAS
+    let baseCounter = 1347912;
+    function updateGeigerCounter() {
+        const el = document.getElementById('geigerCounter');
+        if (el) {
+            let delta = Math.floor(Math.random() * 231) - 80;
+            let newVal = baseCounter + delta;
+            if (newVal < 1000000) newVal = 1000000 + Math.floor(Math.random() * 500000);
+            baseCounter = newVal;
+            el.innerText = baseCounter.toLocaleString();
+        }
+    }
+    setInterval(updateGeigerCounter, 2800);
+
+    // FRASES CAMBIANTES
+    const frasesTerror = [
+        "¿Te atreves a entrar?",
+        "He visto tu IP conectarse...",
+        "El expediente #3 fue grabado en Lima",
+        "Toca un corto. No estarás solo.",
+        "El algoritmo te observa",
+        "La cinta te está mirando fijamente",
+        "Almas en pena miran este sitio",
+        "No apagues las luces",
+        "Algo te sigue desde que entraste aquí"
+    ];
+    let fraseIdx = 0;
+    setInterval(() => {
+        const el = document.getElementById('changingPhrase');
+        if (el) {
+            fraseIdx = (fraseIdx + 1) % frasesTerror.length;
+            el.style.opacity = '0';
+            setTimeout(() => {
+                el.textContent = frasesTerror[fraseIdx];
+                el.style.opacity = '1';
+                el.style.transition = 'opacity 0.5s';
+            }, 300);
+        }
+    }, 5000);
+
+    // INICIALIZAR
+    buildCards();
+    window.addEventListener('load', () => {
+        initAutoplayTerrorLoop();
+        updateAllCountdowns();
+        setTimeout(triggerGlobalGlitch, 1500);
+    });
+</script>
+</body>
+</html>
